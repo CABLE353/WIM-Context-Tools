@@ -1,11 +1,11 @@
 @echo off
 setlocal
 
-:: Self-elevate if not running as Administrator
+:: Self-elevate cleanly using [char]34 to avoid cmd.exe quote-stripping
 net session >nul 2>&1
 if %errorlevel% neq 0 (
     set "ELEV_SCRIPT=%~f0"
-    powershell -NoProfile -Command "Start-Process -FilePath $env:ELEV_SCRIPT -Verb RunAs"
+    powershell -NoProfile -Command "$q=[char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList ('/c ' + $q + $q + $env:ELEV_SCRIPT + $q + $q)"
     exit /b
 )
 
